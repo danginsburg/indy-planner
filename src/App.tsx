@@ -124,6 +124,9 @@ export default function App() {
 
   const setFilters = (patch: Partial<SavedState['filters']>) => setState((s) => ({ ...s, filters: { ...s.filters, ...patch } }))
 
+  // Until drive times arrive, the drive filter would wrongly show "no resorts".
+  const calculating = !!home && driveStatus === 'loading'
+
   const totalUsed = Object.values(used).reduce((a, b) => a + b, 0)
 
   return (
@@ -158,7 +161,6 @@ export default function App() {
           <div className="scroll">
             <section className="controls">
               <AddressSearch home={home} onChange={(h) => setState((s) => ({ ...s, home: h }))} />
-              {driveStatus === 'loading' && <p className="hint">Calculating drive times…</p>}
               {driveStatus === 'error' && <p className="hint error">Couldn’t reach the free routing service. Try again in a minute.</p>}
 
               {hasBlackouts && <TripDates state={state} setState={setState} />}
@@ -203,7 +205,9 @@ export default function App() {
             </section>
 
             <div className="list-head">
-              {data ? (
+              {data && calculating ? (
+                <span className="muted">Calculating drive times…</span>
+              ) : data ? (
                 <>
                   <span>
                     <strong>{rows.length}</strong> resorts{home && filters.maxDriveHours != null ? ` within ${filters.maxDriveHours} h` : ''}
@@ -215,7 +219,7 @@ export default function App() {
               )}
             </div>
             {!home && data && <p className="empty">Enter where you’re starting from to see drive times.</p>}
-            {data && (
+            {data && !calculating && (
               <ResortList
                 rows={rows}
                 hasHome={!!home}

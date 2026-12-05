@@ -158,8 +158,8 @@ input[type='range']:disabled { opacity: 0.35; }
 .btn:hover { border-color: #52525b; color: var(--text); }
 .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
 .btn.primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
-.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; margin: 0; background: var(--line); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
-.stats > div { background: var(--bg); padding: 10px 12px; }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); margin: 0; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+.stats > div { padding: 10px 12px; box-shadow: 1px 1px 0 var(--line); } /* cell dividers without filling empty cells */
 .stats dt { font-size: 0.62rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--faint); }
 .stats dd { margin: 2px 0 0; font-weight: 800; font-size: 0.95rem; }
 

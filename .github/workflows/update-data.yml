@@ -1,0 +1,49 @@
+# Weekly: re-scrape resorts + blackout dates from indyskipass.com, commit if
+# anything changed, then redeploy. Run it by hand from the Actions tab any time.
+name: Update resort data
+
+on:
+  schedule:
+    - cron: '17 9 * * 1' # Mondays 09:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    outputs:
+      changed: ${{ steps.commit.outputs.changed }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # --strict fails the run if a blackout-sheet name can't be matched to a resort,
+      # so someone notices and adds it to data/overrides.json.
+      - run: npm run data -- --fresh --strict
+      - run: npm test
+      - id: commit
+        run: |
+          # The script keeps the old timestamp when nothing changed, so a plain diff works.
+          if git diff --quiet -- public/data/resorts.json; then
+            echo "No data changes."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add public/data/resorts.json
+            git commit -m "Update resort data"
+            git push
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  deploy:
+    needs: update
+    if: needs.update.outputs.changed == 'true'
+    uses: ./.github/workflows/deploy.yml

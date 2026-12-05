@@ -1,0 +1,46 @@
+{
+  "_comment": "Manual fixes applied after scraping. See README > Data.",
+  "nameMatches": {},
+  "blackouts": {
+    "514": {
+      "_name": "Winter4Kids",
+      "needsReview": false
+    },
+    "572": {
+      "_name": "Stoke Mountain",
+      "needsReview": false,
+      "dates": []
+    }
+  },
+  "resorts": {
+    "335": {
+      "_name": "Wisp",
+      "location": "McHenry, MD, USA",
+      "city": "McHenry",
+      "state": "MD",
+      "country": "USA"
+    },
+    "415": {
+      "_name": "Glenshee Ski Centre",
+      "location": "Aberdeenshire, Scotland",
+      "country": "United Kingdom"
+    },
+    "430": {
+      "_name": "Portes du Soleil",
+      "location": "French–Swiss border",
+      "country": "France"
+    },
+    "495": {
+      "_name": "Domaine skiable des Contamines",
+      "location": "Les Contamines-Montjoie, France",
+      "country": "France"
+    },
+    "514": {
+      "_name": "Winter4Kids",
+      "restrictedTo": [
+        "2026-12-20",
+        "2027-03-07"
+      ]
+    }
+  }
+}

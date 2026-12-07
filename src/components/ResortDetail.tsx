@@ -65,7 +65,7 @@ export function ResortDetail({ row, home, pass, used, onBack, onUsedChange }: Pr
 
       {drive && (
         <p className="drive">
-          <strong>{fmtDuration(drive.duration)}</strong> <span className="muted">· {fmtMiles(drive.distance)}</span>
+          <strong>{drive.exact ? '' : '≈'}{fmtDuration(drive.duration)}</strong> <span className="muted">· {fmtMiles(drive.distance)}</span>
         </p>
       )}
 

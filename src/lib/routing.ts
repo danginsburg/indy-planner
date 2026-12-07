@@ -8,7 +8,9 @@
  *   1. get OSRM times to every resort,
  *   2. get Valhalla times to the nearby resorts and use those as-is,
  *   3. scale the remaining OSRM times by the median Valhalla/OSRM ratio seen
- *      from this home (or a typical ratio if there are too few nearby resorts).
+ *      from this home (or a typical ratio if there are too few nearby resorts),
+ *   4. then, in the background, replace estimates for resorts the user can
+ *      actually see with real Valhalla routes, one at a time (`refineDrives`).
  *
  * Results are cached in localStorage per home location, so each visitor makes
  * ~1 request per address. Please keep it that way: these servers are run by
@@ -20,6 +22,8 @@ export interface Drive {
   duration: number
   /** meters */
   distance: number
+  /** true when the time is a real route time, false when it's a scaled OSRM estimate */
+  exact?: boolean
 }
 
 export interface LatLon { lat: number; lon: number }
@@ -117,12 +121,9 @@ export async function driveTimes(
   dests: { id: number; lat: number; lon: number }[],
   signal?: AbortSignal,
 ): Promise<Record<number, Drive>> {
-  const key = cacheKey(home)
-  try {
-    const cached = JSON.parse(localStorage.getItem(key) ?? 'null') as { at: number; ids: number[]; data: Record<number, Drive> } | null
-    const wanted = dests.map((d) => d.id).sort((a, b) => a - b).join(',')
-    if (cached && Date.now() - cached.at < CACHE_DAYS * 864e5 && cached.ids.join(',') === wanted) return cached.data
-  } catch { /* ignore bad cache */ }
+  const cached = readCache(home)
+  const wanted = dests.map((d) => d.id).sort((a, b) => a - b).join(',')
+  if (cached && cached.ids.join(',') === wanted) return cached.data
 
   const out: Record<number, Drive> = {}
   // OSRM servers accept long URLs, but keep batches modest to be polite and safe.
@@ -151,13 +152,70 @@ export async function driveTimes(
   const ratios = Object.entries(exact).map(([id, t]) => t / out[Number(id)].duration).filter((x) => x > 0.3 && x < 1.5)
   const scale = ratios.length >= 3 ? Math.min(1, Math.max(0.55, median(ratios))) : DEFAULT_OSRM_SCALE
   for (const id of Object.keys(out).map(Number)) {
-    out[id].duration = exact[id] ?? out[id].duration * scale
+    if (exact[id] != null) out[id] = { ...out[id], duration: exact[id], exact: true }
+    else out[id].duration *= scale
   }
 
-  try {
-    localStorage.setItem(key, JSON.stringify({ at: Date.now(), ids: dests.map((d) => d.id).sort((a, b) => a - b), data: out }))
-  } catch { /* storage full; fine */ }
+  writeCache(home, { at: Date.now(), ids: dests.map((d) => d.id).sort((a, b) => a - b), data: out })
   return out
+}
+
+interface CacheEntry { at: number; ids: number[]; data: Record<number, Drive> }
+
+function readCache(home: LatLon): CacheEntry | null {
+  try {
+    const c = JSON.parse(localStorage.getItem(cacheKey(home)) ?? 'null') as CacheEntry | null
+    return c && Date.now() - c.at < CACHE_DAYS * 864e5 ? c : null
+  } catch { return null }
+}
+
+function writeCache(home: LatLon, entry: CacheEntry) {
+  try { localStorage.setItem(cacheKey(home), JSON.stringify(entry)) } catch { /* storage full; fine */ }
+}
+
+/** Spacing between background route requests, to stay well inside the free server's fair-use limits. */
+const REFINE_GAP_MS = 1100
+/** Estimates can be off by ~25% either way, so also refine resorts estimated a bit beyond the limit. */
+const REFINE_MARGIN = 1.3
+const REFINE_MAX = 60
+
+/**
+ * Replace scaled estimates with real Valhalla route times for resorts within
+ * `maxSec` (null = the nearest REFINE_MAX), nearest first. Calls `onUpdate` as
+ * each one arrives and saves it to the cache. Stops quietly on errors or abort.
+ */
+export async function refineDrives(
+  home: LatLon,
+  dests: { id: number; lat: number; lon: number }[],
+  drives: Record<number, Drive>,
+  maxSec: number | null,
+  onUpdate: (id: number, drive: Drive) => void,
+  signal: AbortSignal,
+): Promise<void> {
+  const todo = dests
+    .filter((d) => drives[d.id] && !drives[d.id].exact && (maxSec == null || drives[d.id].duration <= maxSec * REFINE_MARGIN))
+    .sort((a, b) => drives[a.id].duration - drives[b.id].duration)
+    .slice(0, REFINE_MAX)
+  for (const d of todo) {
+    if (signal.aborted) return
+    const q = { locations: [{ lat: home.lat, lon: home.lon }, { lat: d.lat, lon: d.lon }], costing: 'auto', directions_type: 'none' }
+    try {
+      const r = await fetchJSON<{ trip?: { summary: { time: number; length: number } } }>(
+        `${VALHALLA}/route?json=${encodeURIComponent(JSON.stringify(q))}`,
+        signal,
+      )
+      if (r.trip) {
+        const drive: Drive = { duration: r.trip.summary.time, distance: r.trip.summary.length * 1000, exact: true }
+        onUpdate(d.id, drive)
+        const c = readCache(home)
+        if (c) { c.data[d.id] = drive; writeCache(home, c) }
+      }
+    } catch (e) {
+      if (signal.aborted) return
+      if (e instanceof Error && /HTTP (429|5\d\d)/.test(e.message)) return // server busy: keep the estimates
+    }
+    await new Promise((res) => setTimeout(res, REFINE_GAP_MS))
+  }
 }
 
 /** Full route geometry for drawing one selected drive on the map. */

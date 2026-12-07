@@ -203,7 +203,7 @@ export function MapView({ rows, home, selectedId, hoveredId, route, fitKey, onSe
           selected: r.resort.id === selectedId,
           // Selected first, then nearest: wins label collisions.
           rank: r.resort.id === selectedId ? -1 : rank.get(r.resort.id) ?? 9999,
-          ...(r.drive ? { drive: fmtDurationShort(r.drive.duration) } : {}),
+          ...(r.drive ? { drive: (r.drive.exact ? '' : '≈') + fmtDurationShort(r.drive.duration) } : {}),
         },
       })),
     })
@@ -303,7 +303,7 @@ function tooltip(row: Row): HTMLElement {
   if (row.drive) {
     const d = document.createElement('div')
     d.className = 'tip-drive'
-    d.textContent = fmtDuration(row.drive.duration)
+    d.textContent = (row.drive.exact ? '' : '≈') + fmtDuration(row.drive.duration)
     div.append(d)
   }
   const s = document.createElement('div')

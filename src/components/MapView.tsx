@@ -97,27 +97,37 @@ export function MapView({ rows, home, selectedId, hoveredId, route, fitKey, onSe
           'circle-opacity': ['case', ['get', 'dim'], 0.7, 1],
         },
       })
+      // Two label layers. MapLibre places the upper layer first, so every resort that
+      // has room gets "name + drive time" (nearest first, via symbol-sort-key), and
+      // resorts whose full label collided fall back to just the drive time.
+      const labelLayout: maplibregl.SymbolLayerSpecification['layout'] = {
+        'text-font': ['Noto Sans Bold'],
+        'text-size': 12,
+        'text-offset': [0, 1.1],
+        'text-anchor': 'top',
+        'symbol-sort-key': ['get', 'rank'],
+        'text-optional': true,
+        'text-padding': 4,
+      }
+      const labelPaint: maplibregl.SymbolLayerSpecification['paint'] = { 'text-color': '#f4f4f5', 'text-halo-color': 'rgba(10,10,10,0.9)', 'text-halo-width': 1.6 }
+      map.addLayer({
+        id: 'resort-times',
+        type: 'symbol',
+        source: 'resorts',
+        filter: ['has', 'drive'],
+        layout: { ...labelLayout, 'text-field': ['get', 'drive'] },
+        paint: labelPaint,
+      })
       map.addLayer({
         id: 'resort-labels',
         type: 'symbol',
         source: 'resorts',
+        minzoom: 5,
         layout: {
-          // Zoomed out: just the drive time. Zoomed in: name + drive time.
-          'text-field': [
-            'step', ['zoom'],
-            ['case', ['has', 'drive'], ['get', 'drive'], ''],
-            6.5,
-            ['case', ['has', 'drive'], ['format', ['get', 'name'], { 'font-scale': 0.85 }, '\n', {}, ['get', 'drive'], {}], ['get', 'name']],
-          ],
-          'text-font': ['Noto Sans Bold'],
-          'text-size': 12,
-          'text-offset': [0, 1.1],
-          'text-anchor': 'top',
-          'symbol-sort-key': ['get', 'rank'],
-          'text-optional': true,
-          'text-padding': 4,
+          ...labelLayout,
+          'text-field': ['case', ['has', 'drive'], ['format', ['get', 'name'], { 'font-scale': 0.85 }, '\n', {}, ['get', 'drive'], {}], ['get', 'name']],
         },
-        paint: { 'text-color': '#f4f4f5', 'text-halo-color': 'rgba(10,10,10,0.9)', 'text-halo-width': 1.6 },
+        paint: labelPaint,
       })
       map.addLayer({
         id: 'home-halo', type: 'circle', source: 'home',

@@ -17,7 +17,7 @@ It's a static website with no server, no accounts, and no API keys. Everything i
 | --- | --- | --- |
 | Map tiles | [OpenFreeMap](https://openfreemap.org) | OpenStreetMap data, no key |
 | Address search | [Photon](https://photon.komoot.io) (Nominatim fallback) | No key |
-| Drive times | [OSRM](https://project-osrm.org) public servers (FOSSGIS, Project OSRM) | One request per address; cached in the browser for 30 days |
+| Drive times | [OSRM](https://project-osrm.org) + [Valhalla](https://github.com/valhalla/valhalla) public servers (FOSSGIS, Project OSRM) | OSRM gives times to every resort in one request but runs ~20-40% slow, so nearby resorts use Valhalla's times and the rest are scaled by the OSRM/Valhalla ratio measured from your address. Cached in the browser for 30 days |
 | Resort data | Built ahead of time from indyskipass.com by `scripts/update-data.ts` | Refreshed weekly by a GitHub Action |
 | Hosting | GitHub Pages | Free |
 

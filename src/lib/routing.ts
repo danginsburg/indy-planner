@@ -9,8 +9,8 @@
  *   2. get Valhalla times to the nearby resorts and use those as-is,
  *   3. scale the remaining OSRM times by the median Valhalla/OSRM ratio seen
  *      from this home (or a typical ratio if there are too few nearby resorts),
- *   4. then, in the background, replace estimates for resorts the user can
- *      actually see with real Valhalla routes, one at a time (`refineDrives`).
+ *   4. when the user opens a resort, its route comes from Valhalla too, and that
+ *      real time replaces the estimate (`route` + `saveExactDrive`).
  *
  * Results are cached in localStorage per home location, so each visitor makes
  * ~1 request per address. Please keep it that way: these servers are run by
@@ -173,58 +173,53 @@ function writeCache(home: LatLon, entry: CacheEntry) {
   try { localStorage.setItem(cacheKey(home), JSON.stringify(entry)) } catch { /* storage full; fine */ }
 }
 
-/** Spacing between background route requests, to stay well inside the free server's fair-use limits. */
-const REFINE_GAP_MS = 1100
-/** Estimates can be off by ~25% either way, so also refine resorts estimated a bit beyond the limit. */
-const REFINE_MARGIN = 1.3
-const REFINE_MAX = 60
-
-/**
- * Replace scaled estimates with real Valhalla route times for resorts within
- * `maxSec` (null = the nearest REFINE_MAX), nearest first. Calls `onUpdate` as
- * each one arrives and saves it to the cache. Stops quietly on errors or abort.
- */
-export async function refineDrives(
-  home: LatLon,
-  dests: { id: number; lat: number; lon: number }[],
-  drives: Record<number, Drive>,
-  maxSec: number | null,
-  onUpdate: (id: number, drive: Drive) => void,
-  signal: AbortSignal,
-): Promise<void> {
-  const todo = dests
-    .filter((d) => drives[d.id] && !drives[d.id].exact && (maxSec == null || drives[d.id].duration <= maxSec * REFINE_MARGIN))
-    .sort((a, b) => drives[a.id].duration - drives[b.id].duration)
-    .slice(0, REFINE_MAX)
-  for (const d of todo) {
-    if (signal.aborted) return
-    const q = { locations: [{ lat: home.lat, lon: home.lon }, { lat: d.lat, lon: d.lon }], costing: 'auto', directions_type: 'none' }
-    try {
-      const r = await fetchJSON<{ trip?: { summary: { time: number; length: number } } }>(
-        `${VALHALLA}/route?json=${encodeURIComponent(JSON.stringify(q))}`,
-        signal,
-      )
-      if (r.trip) {
-        const drive: Drive = { duration: r.trip.summary.time, distance: r.trip.summary.length * 1000, exact: true }
-        onUpdate(d.id, drive)
-        const c = readCache(home)
-        if (c) { c.data[d.id] = drive; writeCache(home, c) }
-      }
-    } catch (e) {
-      if (signal.aborted) return
-      if (e instanceof Error && /HTTP (429|5\d\d)/.test(e.message)) return // server busy: keep the estimates
-    }
-    await new Promise((res) => setTimeout(res, REFINE_GAP_MS))
+/** Decode a Valhalla polyline (precision 6) to GeoJSON [lon, lat] pairs. */
+function decodePolyline6(str: string): [number, number][] {
+  const pts: [number, number][] = []
+  let i = 0, lat = 0, lon = 0
+  const next = () => {
+    let result = 0, shift = 0, b: number
+    do { b = str.charCodeAt(i++) - 63; result |= (b & 0x1f) << shift; shift += 5 } while (b >= 0x20)
+    return result & 1 ? ~(result >> 1) : result >> 1
   }
+  while (i < str.length) {
+    lat += next(); lon += next()
+    pts.push([lon / 1e6, lat / 1e6])
+  }
+  return pts
 }
 
-/** Full route geometry for drawing one selected drive on the map. */
-export async function route(from: LatLon, to: LatLon, signal?: AbortSignal): Promise<GeoJSON.LineString | null> {
+/**
+ * Route for one selected resort: the line to draw, plus its real drive time
+ * when Valhalla answers (null drive = OSRM fallback, keep the estimate).
+ */
+export async function route(from: LatLon, to: LatLon, signal?: AbortSignal): Promise<{ geometry: GeoJSON.LineString; drive: Drive | null } | null> {
+  try {
+    const q = { locations: [{ lat: from.lat, lon: from.lon }, { lat: to.lat, lon: to.lon }], costing: 'auto', directions_type: 'none' }
+    const r = await fetchJSON<{ trip?: { summary: { time: number; length: number }; legs: { shape: string }[] } }>(
+      `${VALHALLA}/route?json=${encodeURIComponent(JSON.stringify(q))}`,
+      signal,
+    )
+    if (r.trip) {
+      return {
+        geometry: { type: 'LineString', coordinates: r.trip.legs.flatMap((l) => decodePolyline6(l.shape)) },
+        drive: { duration: r.trip.summary.time, distance: r.trip.summary.length * 1000, exact: true },
+      }
+    }
+  } catch (e) {
+    if (signal?.aborted) throw e
+  }
   const r = await tryServers<{ code: string; routes: { geometry: GeoJSON.LineString }[] }>(
     (base) => `${base}/route/v1/driving/${coord(from)};${coord(to)}?overview=simplified&geometries=geojson`,
     signal,
   )
-  return r.code === 'Ok' && r.routes[0] ? r.routes[0].geometry : null
+  return r.code === 'Ok' && r.routes[0] ? { geometry: r.routes[0].geometry, drive: null } : null
+}
+
+/** Remember a real drive time so the list shows it from now on. */
+export function saveExactDrive(home: LatLon, id: number, drive: Drive) {
+  const c = readCache(home)
+  if (c) { c.data[id] = drive; writeCache(home, c) }
 }
 
 export function googleMapsDirections(from: LatLon | null, to: LatLon): string {

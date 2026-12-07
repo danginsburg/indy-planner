@@ -6,7 +6,7 @@ import { ResortList } from './components/ResortList'
 import { AVAILABILITY_COLOR } from './lib/colors'
 import { dateRange, todayISO, upcomingWeekend } from './lib/dates'
 import { isUsable, PASS_TYPES, passInfo, resortStatus, type PassType, type ResortStatus } from './lib/passes'
-import { driveTimes, refineDrives, route as fetchRoute, type Drive } from './lib/routing'
+import { driveTimes, route as fetchRoute, saveExactDrive, type Drive } from './lib/routing'
 import { exportState, usePersistentState, validateState, type SavedState, type TypeFilter } from './lib/store'
 import type { DataFile, Resort } from './types'
 
@@ -37,9 +37,6 @@ export default function App() {
   const [state, setState] = usePersistentState()
   const [drives, setDrives] = useState<Record<number, Drive>>({})
   const [driveStatus, setDriveStatus] = useState<'idle' | 'loading' | 'error'>('idle')
-  const [drivesReady, setDrivesReady] = useState(0)
-  const drivesRef = useRef(drives)
-  drivesRef.current = drives
   const [selectedId, setSelectedId] = useState<number | null>(null)
   const [hoveredId, setHoveredId] = useState<number | null>(null)
   const [route, setRoute] = useState<GeoJSON.LineString | null>(null)
@@ -61,23 +58,10 @@ export default function App() {
     const dests = data.resorts.filter((r) => haversineKm(home, r) < MAX_DRIVE_KM).map(({ id, lat, lon }) => ({ id, lat, lon }))
     setDriveStatus('loading')
     driveTimes(home, dests, ctrl.signal)
-      .then((d) => { setDrives(d); setDriveStatus('idle'); setDrivesReady((n) => n + 1); setFitKey(`home:${home.lat},${home.lon}`) })
+      .then((d) => { setDrives(d); setDriveStatus('idle'); setFitKey(`home:${home.lat},${home.lon}`) })
       .catch((e) => { if (!ctrl.signal.aborted) { console.error(e); setDriveStatus('error') } })
     return () => ctrl.abort()
   }, [data, home])
-
-  // ---- then swap estimates for real route times, for resorts within the drive limit ----
-  useEffect(() => {
-    if (!data || !home || drivesReady === 0) return
-    const ctrl = new AbortController()
-    const dests = data.resorts.map(({ id, lat, lon }) => ({ id, lat, lon }))
-    const maxSec = filters.maxDriveHours == null ? null : filters.maxDriveHours * 3600
-    // Small delay so dragging the slider doesn't start and cancel a burst of requests.
-    const t = setTimeout(() => {
-      refineDrives(home, dests, drivesRef.current, maxSec, (id, drive) => setDrives((prev) => ({ ...prev, [id]: drive })), ctrl.signal)
-    }, 600)
-    return () => { clearTimeout(t); ctrl.abort() }
-  }, [data, home, drivesReady, filters.maxDriveHours])
 
   // Trip dates only matter for passes with blackouts.
   const hasBlackouts = passInfo(pass).blackouts
@@ -120,7 +104,16 @@ export default function App() {
     setRoute(null)
     if (!home || !selected?.drive) return
     const ctrl = new AbortController()
-    fetchRoute(home, selected.resort, ctrl.signal).then(setRoute).catch(() => {})
+    const id = selected.resort.id
+    fetchRoute(home, selected.resort, ctrl.signal)
+      .then((r) => {
+        setRoute(r?.geometry ?? null)
+        if (r?.drive) {
+          setDrives((prev) => ({ ...prev, [id]: r.drive! }))
+          saveExactDrive(home, id, r.drive)
+        }
+      })
+      .catch(() => {})
     return () => ctrl.abort()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [home, selected?.resort.id, selected?.drive != null])

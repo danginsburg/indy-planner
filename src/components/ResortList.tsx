@@ -37,7 +37,7 @@ export function ResortList({ rows, hasHome, hoveredId, used, onHover, onSelect, 
                   {note && <span className="row-note"> · {note}</span>}
                 </span>
               </span>
-              {hasHome && <span className="row-drive">{drive ? (drive.exact ? '' : '≈') + fmtDuration(drive.duration) : '—'}</span>}
+              {hasHome && <span className="row-drive">{drive ? fmtDuration(drive.duration) : '—'}</span>}
             </button>
             {status.allowance > 0 && (
               <DaysUsed used={used[r.id] ?? 0} allowance={status.allowance} onChange={(n) => onUsedChange(r.id, n)} />

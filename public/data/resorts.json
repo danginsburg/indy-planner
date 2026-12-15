@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-05T21:24:00.193Z",
+ "generatedAt": "2026-12-15T06:34:53.535Z",
  "season": "26/27",
  "seasonStartYear": 2026,
  "sources": {
@@ -224,7 +224,8 @@
    "lat": 40.693185,
    "lon": 140.2767197,
    "categories": [
-    "alpine"
+    "alpine",
+    "destination"
    ],
    "typeLabel": "",
    "isAllied": false,
@@ -1163,7 +1164,7 @@
    "hasXC": false,
    "stats": {
     "vertical": 1100,
-    "trails": 45,
+    "trails": 68,
     "lifts": 5,
     "night": false,
     "terrainParks": false,
@@ -1735,7 +1736,41 @@
    "area": "Mid-Atlantic",
    "state": "WV",
    "country": "USA",
-   "website": "https://www.canaanresort.com"
+   "website": "https://www.canaanresort.com",
+   "blackout": {
+    "dates": [
+     "2026-12-19",
+     "2026-12-20",
+     "2026-12-21",
+     "2026-12-22",
+     "2026-12-23",
+     "2026-12-24",
+     "2026-12-25",
+     "2026-12-26",
+     "2026-12-27",
+     "2026-12-28",
+     "2026-12-29",
+     "2026-12-30",
+     "2026-12-31",
+     "2027-01-01",
+     "2027-01-02",
+     "2027-01-03",
+     "2027-01-16",
+     "2027-01-17",
+     "2027-01-18",
+     "2027-02-13",
+     "2027-02-14",
+     "2027-02-15"
+    ],
+    "periods": [
+     "Christmas/New Years",
+     "MLK Weekend",
+     "President's Weekend"
+    ],
+    "partialPeriods": [],
+    "needsReview": false,
+    "closed": false
+   }
   },
   {
    "id": 444,
@@ -2253,7 +2288,7 @@
     "vertical": 425,
     "trails": 14,
     "lifts": 3,
-    "night": false,
+    "night": true,
     "terrainParks": true,
     "summit": 1150,
     "base": 725,
@@ -3251,7 +3286,8 @@
    "lat": 48.9120009,
    "lon": -98.0715564,
    "categories": [
-    "alpine"
+    "alpine",
+    "learn-to-turn"
    ],
    "typeLabel": "",
    "isAllied": false,
@@ -3317,7 +3353,8 @@
    "lat": 39.2366246,
    "lon": 140.9036806,
    "categories": [
-    "alpine"
+    "alpine",
+    "destination"
    ],
    "typeLabel": "",
    "isAllied": false,
@@ -3563,17 +3600,20 @@
    "lat": 44.289387359085,
    "lon": -71.224139801848,
    "categories": [
-    "xc",
-    "learn-to-turn"
+    "xc"
    ],
    "typeLabel": "Cross Country",
    "isAllied": false,
-   "isXCOnly": false,
+   "isXCOnly": true,
    "hasXC": true,
    "stats": {
+    "trails": 22,
     "night": false,
     "terrainParks": false,
-    "snowfallAvg": 90
+    "xcTrails": 22,
+    "xcKm": 45,
+    "dogFriendly": true,
+    "snowshoeing": true
    },
    "area": "East",
    "state": "NH",
@@ -4185,7 +4225,57 @@
    "area": "East",
    "state": "NY",
    "country": "USA",
-   "website": "https://www.hunthollow.com/Home"
+   "website": "https://www.hunthollow.com/Home",
+   "blackout": {
+    "dates": [
+     "2026-12-19",
+     "2026-12-20",
+     "2026-12-21",
+     "2026-12-22",
+     "2026-12-23",
+     "2026-12-24",
+     "2026-12-25",
+     "2026-12-26",
+     "2026-12-27",
+     "2026-12-28",
+     "2026-12-29",
+     "2026-12-30",
+     "2026-12-31",
+     "2027-01-01",
+     "2027-01-02",
+     "2027-01-03",
+     "2027-01-09",
+     "2027-01-10",
+     "2027-01-16",
+     "2027-01-17",
+     "2027-01-18",
+     "2027-01-23",
+     "2027-01-24",
+     "2027-01-30",
+     "2027-01-31",
+     "2027-02-06",
+     "2027-02-07",
+     "2027-02-13",
+     "2027-02-14",
+     "2027-02-15",
+     "2027-02-20",
+     "2027-02-21",
+     "2027-02-27",
+     "2027-02-28",
+     "2027-03-06",
+     "2027-03-07"
+    ],
+    "periods": [
+     "Christmas/New Years",
+     "MLK Weekend",
+     "President's Weekend",
+     "Peak Saturdays",
+     "Peak Sundays"
+    ],
+    "partialPeriods": [],
+    "needsReview": false,
+    "closed": false
+   }
   },
   {
    "id": 90,
@@ -4864,7 +4954,33 @@
    },
    "area": "Europe",
    "country": "Finland",
-   "website": "https://www.levi.fi/en/"
+   "website": "https://www.levi.fi/en/",
+   "blackout": {
+    "dates": [
+     "2026-12-19",
+     "2026-12-20",
+     "2026-12-21",
+     "2026-12-22",
+     "2026-12-23",
+     "2026-12-24",
+     "2026-12-25",
+     "2026-12-26",
+     "2026-12-27",
+     "2026-12-28",
+     "2026-12-29",
+     "2026-12-30",
+     "2026-12-31",
+     "2027-01-01",
+     "2027-01-02",
+     "2027-01-03"
+    ],
+    "periods": [
+     "Christmas/New Years"
+    ],
+    "partialPeriods": [],
+    "needsReview": false,
+    "closed": false
+   }
   },
   {
    "id": 426,
@@ -8149,7 +8265,8 @@
    "lat": 45.3438676,
    "lon": -94.3075934,
    "categories": [
-    "alpine"
+    "alpine",
+    "learn-to-turn"
    ],
    "typeLabel": "",
    "isAllied": false,
@@ -10984,13 +11101,13 @@
    "hasXC": false,
    "stats": {
     "vertical": 230,
-    "trails": 54,
+    "trails": 19,
     "lifts": 3,
     "night": true,
     "terrainParks": false,
     "summit": 1004,
     "base": 774,
-    "acres": 50,
+    "acres": 54,
     "snowfallAvg": 80,
     "beginnerPct": 37,
     "intermediatePct": 32,

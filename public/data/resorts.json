@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-15T06:34:53.535Z",
+ "generatedAt": "2026-12-21T18:53:56.672Z",
  "season": "26/27",
  "seasonStartYear": 2026,
  "sources": {
@@ -2373,6 +2373,36 @@
    "website": "https://www.corralco.com"
   },
   {
+   "id": 576,
+   "slug": "crested-butte-nordic",
+   "name": "Crested Butte Nordic",
+   "url": "https://www.indyskipass.com/our-resorts/crested-butte-nordic",
+   "location": "Crested Butte, CO",
+   "city": "Crested Butte",
+   "lat": 38.8670986,
+   "lon": -106.9894086,
+   "categories": [
+    "xc"
+   ],
+   "typeLabel": "Cross Country",
+   "isAllied": false,
+   "isXCOnly": true,
+   "hasXC": true,
+   "stats": {
+    "trails": 21,
+    "night": false,
+    "terrainParks": false,
+    "xcTrails": 21,
+    "xcKm": 55,
+    "dogFriendly": true,
+    "snowshoeing": true
+   },
+   "area": "Rockies",
+   "state": "CO",
+   "country": "USA",
+   "website": "https://www.cbnordic.org"
+  },
+  {
    "id": 277,
    "slug": "crosscut-mountain-sports-center",
    "name": "Crosscut Mountain Sports Center",
@@ -2756,7 +2786,7 @@
     "terrainParks": false,
     "xcTrails": 25,
     "xcKm": 36,
-    "dogFriendly": false,
+    "dogFriendly": true,
     "snowshoeing": true
    },
    "area": "Rockies",
@@ -2889,7 +2919,8 @@
    "lat": 43.93144411203,
    "lon": -75.901880184748,
    "categories": [
-    "alpine"
+    "alpine",
+    "learn-to-turn"
    ],
    "typeLabel": "",
    "isAllied": false,
@@ -3553,6 +3584,40 @@
    "state": "CO",
    "country": "USA",
    "website": "https://granbyranch.com"
+  },
+  {
+   "id": 577,
+   "slug": "granite-gorge-mountain-park",
+   "name": "Granite Gorge Mountain Park",
+   "url": "https://www.indyskipass.com/our-resorts/granite-gorge-mountain-park",
+   "location": "Roxbury, NH",
+   "city": "Roxbury",
+   "lat": 42.97083,
+   "lon": -72.21222,
+   "categories": [
+    "alpine"
+   ],
+   "typeLabel": "",
+   "isAllied": false,
+   "isXCOnly": false,
+   "hasXC": false,
+   "stats": {
+    "vertical": 500,
+    "trails": 15,
+    "lifts": 4,
+    "night": true,
+    "terrainParks": true,
+    "summit": 1325,
+    "base": 800,
+    "acres": 27,
+    "beginnerPct": 37,
+    "intermediatePct": 32,
+    "advancedPct": 31
+   },
+   "area": "East",
+   "state": "NH",
+   "country": "USA",
+   "website": "https://granitegorge.com"
   },
   {
    "id": 85,
@@ -5842,17 +5907,17 @@
    "hasXC": false,
    "stats": {
     "vertical": 689,
-    "trails": 43,
+    "trails": 50,
     "lifts": 7,
-    "night": false,
+    "night": true,
     "terrainParks": true,
     "summit": 1824,
     "base": 1135,
     "acres": 118,
     "snowfallAvg": 106,
     "beginnerPct": 19,
-    "intermediatePct": 26,
-    "advancedPct": 55
+    "intermediatePct": 29,
+    "advancedPct": 52
    },
    "area": "Canada",
    "state": "QC",
@@ -5891,6 +5956,41 @@
    "state": "QC",
    "country": "Canada",
    "website": "https://www.montedouard.com/"
+  },
+  {
+   "id": 578,
+   "slug": "mont-gleason",
+   "name": "Mont Gleason",
+   "url": "https://www.indyskipass.com/our-resorts/mont-gleason",
+   "location": "Tingwick, QC",
+   "city": "Tingwick",
+   "lat": 45.930856,
+   "lon": -71.961994,
+   "categories": [
+    "alpine"
+   ],
+   "typeLabel": "",
+   "isAllied": false,
+   "isXCOnly": false,
+   "hasXC": false,
+   "stats": {
+    "vertical": 666,
+    "trails": 30,
+    "lifts": 3,
+    "night": true,
+    "terrainParks": true,
+    "summit": 1132,
+    "base": 466,
+    "acres": 124,
+    "snowfallAvg": 69,
+    "beginnerPct": 20,
+    "intermediatePct": 60,
+    "advancedPct": 20
+   },
+   "area": "Canada",
+   "state": "QC",
+   "country": "Canada",
+   "website": "https://www.montgleason.ca"
   },
   {
    "id": 374,
@@ -8220,42 +8320,6 @@
    "country": "France"
   },
   {
-   "id": 513,
-   "slug": "powder-ridge-0",
-   "name": "Powder Ridge",
-   "url": "https://www.indyskipass.com/our-resorts/powder-ridge-0",
-   "location": "Middlefield, Connecticut",
-   "city": "Middlefield",
-   "lat": 41.501645,
-   "lon": -72.7390292,
-   "categories": [
-    "alpine",
-    "learn-to-turn"
-   ],
-   "typeLabel": "",
-   "isAllied": false,
-   "isXCOnly": false,
-   "hasXC": false,
-   "stats": {
-    "vertical": 550,
-    "trails": 17,
-    "lifts": 8,
-    "night": true,
-    "terrainParks": true,
-    "summit": 720,
-    "base": 170,
-    "acres": 80,
-    "snowfallAvg": 195,
-    "beginnerPct": 45,
-    "intermediatePct": 40,
-    "advancedPct": 15
-   },
-   "area": "East",
-   "state": "CT",
-   "country": "USA",
-   "website": "https://powderridgepark.com/"
-  },
-  {
    "id": 129,
    "slug": "powder-ridge",
    "name": "Powder Ridge",
@@ -8290,6 +8354,42 @@
    "state": "MN",
    "country": "USA",
    "website": "https://powderridge.com"
+  },
+  {
+   "id": 513,
+   "slug": "powder-ridge-0",
+   "name": "Powder Ridge",
+   "url": "https://www.indyskipass.com/our-resorts/powder-ridge-0",
+   "location": "Middlefield, Connecticut",
+   "city": "Middlefield",
+   "lat": 41.501645,
+   "lon": -72.7390292,
+   "categories": [
+    "alpine",
+    "learn-to-turn"
+   ],
+   "typeLabel": "",
+   "isAllied": false,
+   "isXCOnly": false,
+   "hasXC": false,
+   "stats": {
+    "vertical": 550,
+    "trails": 17,
+    "lifts": 8,
+    "night": true,
+    "terrainParks": true,
+    "summit": 720,
+    "base": 170,
+    "acres": 80,
+    "snowfallAvg": 195,
+    "beginnerPct": 45,
+    "intermediatePct": 40,
+    "advancedPct": 15
+   },
+   "area": "East",
+   "state": "CT",
+   "country": "USA",
+   "website": "https://powderridgepark.com/"
   },
   {
    "id": 333,
@@ -9041,7 +9141,7 @@
    },
    "area": "Japan",
    "country": "Japan",
-   "website": "https://www.hachimantai.co.jp/livecamera1/"
+   "website": "https://www.hachimantai.co.jp/"
   },
   {
    "id": 524,
@@ -11726,7 +11826,7 @@
     "partialPeriods": [],
     "needsReview": false,
     "closed": false,
-    "note": "Winter4Kids is only open to Indy Passholders for two days this season: 12/20/2026 & 3/7/2027"
+    "note": "Winter4Kids is only open to Indy Passholders for two days this season: 12/27/2026 & 3/7/2027"
    },
    "reservation": {
     "kind": "required",
@@ -11863,14 +11963,12 @@
     "terrainParks": false,
     "summit": 1250,
     "base": 680,
-    "snowfallAvg": 80,
-    "beginnerPct": 30,
-    "intermediatePct": 50,
-    "advancedPct": 20
+    "snowfallAvg": 80
    },
    "area": "East",
    "state": "VT",
-   "country": "USA"
+   "country": "USA",
+   "website": "https://www.woodstockinn.com/do/things-to-do/woodstock-nordic-center"
   },
   {
    "id": 359,

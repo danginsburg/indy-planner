@@ -138,6 +138,7 @@ input[type='range']:disabled { opacity: 0.35; }
 
 /* ---------- detail ---------- */
 .detail { padding: 4px 20px 28px; display: flex; flex-direction: column; gap: 14px; }
+.detail > * { flex-shrink: 0; } /* the panel scrolls; never squash cards (the stats grid has overflow:hidden, so it would shrink to nothing) */
 .back { align-self: flex-start; background: none; border: 0; padding: 0; color: var(--muted); font-size: 0.8rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer; }
 .back:hover { color: var(--text); }
 .detail h2 { font-size: 1.6rem; font-weight: 900; letter-spacing: -0.01em; line-height: 1.1; }
